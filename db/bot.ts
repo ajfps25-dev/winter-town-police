@@ -48,7 +48,7 @@ async function runMsg(j, cfg, map) {
 }
 async function runRoles(j, cfg, map) {
   if (cfg.roles !== "1") return { state: "done", error: "تعديل الرتب مقفل" };
-  const id = await link(j.mid); if (!id) return { state: "failed", error: "ما له Discord ID", tries: 6 };
+  const id = j.data.did || await link(j.mid); if (!id) return { state: "failed", error: "ما له Discord ID", tries: 6 };
   const g = cfg.guild, m = await dc(`/guilds/${g}/members/${id}`); if (!m.ok) return { state: "failed", error: why(m) };
   const ids = (l) => [...new Set((l || []).map((n) => map[n]).filter(Boolean))];
   const keep = new Set(ids(j.data.keep)), has = new Set(m.body.roles), a = j.applied || { id, add: [], rem: [] }; let err = null;
@@ -79,6 +79,32 @@ async function run() {
   }
   return { n, errors };
 }
+// reads Discord's own audit log and stores police role changes that were not made by this bot
+let ME = "";
+async function watch(cfg) {
+  if (!cfg.guild) return { n: 0 };
+  const map = {}; for (const [n, id] of Object.entries(await roleMap())) (map[id] ||= []).push(n);
+  if (!Object.keys(map).length) return { n: 0 };
+  const save = (v) => sb("bot_config?on_conflict=key", "POST", [{ key: "audit", value: String(v) }], "resolution=merge-duplicates");
+  if (!cfg.audit) { await save((BigInt(Date.now()) - 1420070400000n) << 22n); return { n: 0 }; }
+  if (!ME) { const m = await dc("/users/@me"); if (!m.ok) return { error: why(m) }; ME = m.body.id; }
+  let cur = BigInt(cfg.audit), n = 0;
+  for (let i = 0; i < 5; i++) {
+    const a = await dc(`/guilds/${cfg.guild}/audit-logs?action_type=25&limit=100&after=${cur}`);
+    if (!a.ok) return { error: a.status === 403 ? "البوت ينقصه صلاحية View Audit Log" : why(a) };
+    const es = (a.body.audit_log_entries || []).filter((e) => BigInt(e.id) > cur).sort((x, y) => BigInt(x.id) < BigInt(y.id) ? -1 : 1); if (!es.length) break;
+    const nm = Object.fromEntries((a.body.users || []).map((u) => [u.id, u.username])), rows = [];
+    for (const e of es) {
+      if (e.user_id === ME) continue;
+      const pick = (k) => (e.changes || []).filter((c) => c.key === k).flatMap((c) => c.new_value || []).filter((x) => map[x.id]).map((x) => ({ id: x.id, name: x.name, names: map[x.id] }));
+      const added = pick("$add"), removed = pick("$remove"); if (!added.length && !removed.length) continue;
+      rows.push({ id: e.id, at: new Date(Number((BigInt(e.id) >> 22n) + 1420070400000n)).toISOString(), actor_id: e.user_id, actor: nm[e.user_id] || e.user_id || "", target_id: e.target_id, target: nm[e.target_id] || e.target_id, added, removed, reason: e.reason ? String(e.reason).slice(0, 300) : null });
+    }
+    if (rows.length) await sb("role_changes?on_conflict=id", "POST", rows, "resolution=ignore-duplicates");
+    n += rows.length; cur = BigInt(es.at(-1).id); await save(cur); if (es.length < 100) break;
+  }
+  return { n };
+}
 async function info(cfg) {
   if (!TOKEN()) return { error: "ما فيه توكن. أضفه في Secrets باسم DISCORD_BOT_TOKEN" };
   const me = await dc("/users/@me"); if (!me.ok) return { error: why(me) };
@@ -87,6 +113,7 @@ async function info(cfg) {
     const [c, r, m] = await Promise.all([dc(`/guilds/${cfg.guild}/channels`), dc(`/guilds/${cfg.guild}/roles`), dc(`/guilds/${cfg.guild}/members/${me.body.id}`)]);
     o.channels = (c.body || []).filter((x) => x.type === 0 || x.type === 5).map((x) => ({ id: x.id, name: x.name }));
     const roles = Array.isArray(r.body) ? r.body : [], mine = roles.filter((x) => (m.body?.roles || []).includes(x.id)), top = Math.max(0, ...mine.map((x) => x.position));
+    o.canAudit = mine.some((x) => (BigInt(x.permissions) & (128n | ADMIN)) !== 0n);
     o.canRoles = mine.some((x) => (BigInt(x.permissions) & (268435456n | ADMIN)) !== 0n);
     o.roles = roles.filter((x) => x.id !== cfg.guild && !x.managed).sort((a, b) => b.position - a.position).map((x) => ({ id: x.id, name: x.name, ok: x.position < top && (BigInt(x.permissions) & ADMIN) === 0n }));
     o.map = await roleMap();
@@ -119,11 +146,12 @@ Deno.serve(async (req) => {
     if (!["owner", "admin", "super", "staff"].includes(role)) return out({ error: "denied" }, 403);
     const b = await req.json().catch(() => ({}));
     if (b.action === "run") return out(await run());
+    if (b.action === "watch") return out(await watch(await config()));
     if (role !== "owner") return out({ error: "denied" }, 403);
     let cfg = await config();
     if (b.action === "save") {
       const ok = (x) => /^[0-9]{15,22}$/.test(x || "");
-      const rows = []; if (ok(b.guild)) { rows.push({ key: "guild", value: b.guild }); if (b.guild !== cfg.guild) { await sb("role_map?name=neq.", "DELETE"); await sb("bot_config?key=in.(warn,decision,roles)", "DELETE"); b.roles = false; } }
+      const rows = []; if (ok(b.guild)) { rows.push({ key: "guild", value: b.guild }); if (b.guild !== cfg.guild) { await sb("role_map?name=neq.", "DELETE"); await sb("bot_config?key=in.(warn,decision,roles,audit)", "DELETE"); b.roles = false; } }
       for (const k of ["warn", "decision"]) if (ok(b[k])) rows.push({ key: k, value: b[k] });
       if (typeof b.roles === "boolean") rows.push({ key: "roles", value: b.roles ? "1" : "0" });
       if (rows.length) await sb("bot_config?on_conflict=key", "POST", rows, "resolution=merge-duplicates");
