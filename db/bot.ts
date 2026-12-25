@@ -31,6 +31,8 @@ async function dc(path, method = "GET", body = undefined, reason = "") {
 const why = (r) => r.status === 401 ? "التوكن غلط أو ناقص" : r.status === 403 ? "البوت ما عنده صلاحية، أو رتبته تحت الرتبة المطلوبة" : r.status === 404 ? "ما لقيت الشخص أو الروم" : "خطأ من الديسكورد " + r.status;
 const norm = (s) => String(s || "").normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 const ADMIN = 8n;
+// site name -> exact role wording used in the Winter Town Police server
+const ALIAS = { "Honorary Captain": "Honorary Captains", "Commander SWAT": "S.W.A.T Commander", "D.Commander SWAT": "S.W.A.T Deputy", "Commander I.A": "Head Of I.A", "D.Commander I.A": "Deputy Head Of I.A", "I.A": "Internal Affairs (I.A)", "Dispatch": "Dispatch Wing", "Dispatch Manager": "Dispatch Commander", "Air Support": "Air Unit Wing", "Air Support Manager": "Air Unit Commander", "Interceptor": "Interceptor Wing", "Interceptor Manager": "Interceptor Commander", "Motorcycle": "Motorcycle Wing", "Motorcycle Manager": "Motorcycle Commander", "Wing Commander": "Wings Commnander", "Academy": "Police Academy (P.A)", "Head Of Academy": "Head Of P.A", "Deputy Head Of Academy": "Deputy Head Of P.A", "SWAT Manager": "S.W.A.T Commander" };
 const config = async () => Object.fromEntries((await sb("bot_config?select=key,value")).map((x) => [x.key, x.value]));
 const roleMap = async () => Object.fromEntries((await sb("role_map?select=name,role_id")).map((x) => [x.name, x.role_id]));
 
@@ -38,9 +40,9 @@ async function link(mid) { if (!mid) return null; const r = await sb("discord_li
 
 async function runMsg(j, cfg, map) {
   const ch = cfg[j.room]; if (!ch) return { state: "failed", error: "الروم مو محدد", tries: 6 };
-  const d = j.data, id = await link(j.mid), rid = j.room === "decision" ? map[d.val] || map[d.val.replace(/ Wing$/, "")] : null;
+  const d = j.data, id = await link(j.mid), val = j.room === "decision" ? String(d.val).replace(/ Wing$/, "").split("، ").map((v) => map[v] ? `<@&${map[v]}>` : v).join("، ") : d.val;
   const safe = (s) => String(s).replace(/\s*\n\s*/g, " ");
-  const content = [`> **Officer :** ${id ? `<@${id}>` : safe(d.who)}`, `> **${j.room === "warn" ? "Warning" : "Rank"} :** ${rid ? `<@&${rid}>` : safe(d.val)}`, `> **Reason :** ${safe(d.reason)}`, `> **Issued By :** Internal Affairs (I.A) | ${safe(d.by)}`, ...(d.app ? [`> **Approved By :** ${safe(d.app)}`] : [])].join("\n").slice(0, 1900);
+  const content = [`> **Officer :** ${id ? `<@${id}>` : safe(d.who)}`, `> **${j.room === "warn" ? "Warning" : "Rank"} :** ${safe(val)}`, `> **Reason :** ${safe(d.reason)}`, `> **Issued By :** Internal Affairs (I.A) | ${safe(d.by)}`, ...(d.app ? [`> **Approved By :** ${safe(d.app)}`] : [])].join("\n").slice(0, 1900);
   const r = await dc(`/channels/${ch}/messages`, "POST", { content, allowed_mentions: { parse: [], users: id ? [id] : [] }, nonce: "job" + j.id, enforce_nonce: true });
   return r.ok ? { state: "done", channel_id: ch, msg_id: r.body.id, error: null } : { state: r.status >= 500 ? "busy" : "failed", error: why(r) };
 }
@@ -93,7 +95,7 @@ async function info(cfg) {
 }
 async function names() {
   const [ranks, mem] = await Promise.all([sb("ranks?select=name&order=sort").catch(() => []), sb("members?select=rank,sec,managers")]);
-  return [...new Set([...ranks.map((r) => r.name), ...mem.map((m) => m.rank), ...mem.map((m) => m.sec).filter((x) => x && x !== "-")])];
+  return [...new Set(["LSPD", "Fired From Police", ...ranks.map((r) => r.name), ...mem.map((m) => m.rank), ...mem.map((m) => m.sec).filter((x) => x && x !== "-")])];
 }
 async function members(g) { const l = []; let after = "0"; for (let i = 0; i < 10; i++) { const r = await dc(`/guilds/${g}/members?limit=1000&after=${after}`); if (!r.ok) throw new Error(why(r)); l.push(...r.body); if (r.body.length < 1000) break; after = r.body.at(-1).user.id; } return l; }
 async function match(cfg) {
@@ -132,7 +134,7 @@ Deno.serve(async (req) => {
     if (b.action === "auto") {
       const i = await info(cfg); if (!i.roles) return out({ error: i.error || "اختر السيرفر أول" });
       const all = [...new Set([...(await names()), ...(b.names || []).map((x) => String(x).slice(0, 80))])], rows = [];
-      for (const n of all) if (!i.map[n]) { const c = i.roles.filter((r) => r.ok && norm(r.name) === norm(n)); if (c.length === 1) rows.push({ name: n, role_id: c[0].id }); }
+      for (const n of all) if (!i.map[n]) { const want = [n, ALIAS[n]].filter(Boolean).map(norm); const c = i.roles.filter((r) => r.ok && want.includes(norm(r.name))); if (c.length === 1) rows.push({ name: n, role_id: c[0].id }); }
       if (rows.length) await sb("role_map?on_conflict=name", "POST", rows, "resolution=merge-duplicates");
     }
     if (b.action === "match") { if (!cfg.guild) return out({ error: "اختر السيرفر أول" }); return out(await match(cfg)); }
