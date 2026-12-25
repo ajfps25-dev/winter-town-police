@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>شؤون شرطة وينتر تاون</title>
+<meta name="description" content="موقع الشؤون العسكرية لشرطة وينتر تاون - سيرفر FiveM للعب الأدوار"><link rel="icon" href="img/logo.jpg"><meta property="og:title" content="شؤون شرطة وينتر تاون"><meta name="theme-color" content="#050c17">
+<style>
+:root{--bg:#050c17;--card:#0d1b30cc;--line:#20406a;--ink:#eaf3ff;--mut:#8fa8c9;--ice:#4fb3ff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(900px 600px at 80% 0,#12335e,transparent),radial-gradient(700px 500px at 0 60%,#0a2546,transparent),var(--bg) fixed;color:var(--ink);font:15px/1.7 Tajawal,system-ui,sans-serif;min-height:100vh;padding-bottom:90px}
+.hero{position:relative;min-height:330px;display:flex;align-items:flex-end;justify-content:center;text-align:center;overflow:hidden}
+.hero .bg{position:absolute;inset:0;background:url(img/banner.jpg) center/cover;filter:blur(6px) brightness(.45);animation:zoom 18s ease-in-out infinite alternate}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 40%,var(--bg))}
+.hero div.in{position:relative;z-index:1;padding:28px 16px;animation:up .8s both}.hero img{width:112px;height:112px;border-radius:50%;box-shadow:0 0 0 3px #4fb3ff66,0 0 45px #4fb3ff88}
+h1{font-size:30px;font-weight:800;margin:10px 0 0}.mut,small{color:var(--mut)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 4px;text-align:center}.stat b{display:block;font-size:24px;color:var(--ice)}.stat span{font-size:12px;color:var(--mut)}
+nav{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:5;display:flex;gap:2px;background:#0a1628e6;backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:22px;padding:6px;width:min(560px,calc(100% - 20px))}
+nav button{flex:1;border:0;background:none;padding:8px 2px;border-radius:16px;font-size:13px;color:var(--mut);transition:.3s}nav button i{display:block;font-style:normal;font-size:19px}nav button[aria-selected=true]{background:linear-gradient(135deg,#4fb3ff,#2d6cdf);color:#fff;font-weight:700}
+button,input,select{font:inherit;color:var(--ink);background:#10233f;border:1px solid var(--line);border-radius:12px;padding:8px 14px;max-width:100%;outline:none}button{cursor:pointer;transition:.2s}button:active{transform:scale(.95)}input:focus,select:focus{border-color:var(--ice);box-shadow:0 0 0 3px #4fb3ff33}
+button.p{background:linear-gradient(135deg,#4fb3ff,#2d6cdf);border:0;font-weight:700}
+main{max-width:1000px;margin:auto;padding:0 14px}section{animation:up .45s both}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+h2{font-size:19px;margin:4px 0 12px}h3{font-size:15px;color:var(--ice);margin:14px 0 6px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}#q{flex:1;min-width:180px}
+.people,.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.p1{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;display:grid;grid-template-columns:54px 1fr;gap:4px 12px;align-items:center;animation:up .4s both;transition:transform .25s,border-color .25s}.p1:hover{transform:translateY(-3px);border-color:var(--ice)}
+.cs{width:54px;height:54px;border-radius:14px;display:grid;place-items:center;background:#4fb3ff1f;color:var(--ice);font-weight:800}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:20px;padding:0 9px;margin-inline-end:4px}.p1 .edit{grid-column:1/-1}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse}td,th{padding:9px 8px;border-bottom:1px solid #20406a88;text-align:start}th{color:var(--mut);font-weight:500}tr:hover td{background:#4fb3ff0d}bdi{unicode-bidi:isolate}
+details{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:0 16px;margin-bottom:10px}summary{cursor:pointer;padding:14px 0;font-weight:700;font-size:16px}details[open]{padding-bottom:14px}details[open]>:not(summary){animation:up .35s both}
+.u{cursor:zoom-in;transition:transform .3s,box-shadow .3s}.u:hover{transform:translateY(-4px);box-shadow:0 14px 34px #0009}.u img{width:100%;height:340px;object-fit:contain;display:block;margin-bottom:8px}.u dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:0;direction:ltr;text-align:left}.u dt{color:var(--mut)}.u dd{margin:0;font-weight:700}
+#lb2{position:fixed;inset:0;z-index:9;background:#02060df2;display:grid;place-items:center;animation:fade .25s;cursor:zoom-out}#lb2[hidden]{display:none}#lb2 img{max-width:94vw;max-height:92vh}
+.edit{display:none}.can .edit{display:revert}.can details.edit{display:block}.can form.edit,.can .p1 .edit{display:flex;gap:8px}
+#msg{position:fixed;bottom:96px;inset-inline:16px;text-align:center;pointer-events:none}#msg:not(:empty){background:#10233f;border:1px solid var(--line);border-radius:12px;padding:8px;animation:up .3s}
+textarea{font:inherit;color:var(--ink);background:#10233f;border:1px solid var(--line);border-radius:12px;padding:10px 14px;width:100%;resize:vertical}.col{display:flex;flex-direction:column;gap:10px}.col[hidden]{display:none}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:14px}.tiles button{background:var(--card);border-radius:18px;padding:22px 8px;font-weight:700;animation:up .5s both;transition:.3s}.tiles button:hover{transform:translateY(-4px);border-color:var(--ice)}.tiles i{display:block;font-style:normal;font-size:32px}
+nav button{font-size:11px!important;padding:8px 0!important;min-width:0}
+.auth{margin-top:12px}.auth [hidden],details[hidden]{display:none}
+@keyframes up{from{opacity:0;transform:translateY(16px)}}@keyframes fade{from{opacity:0}}@keyframes zoom{to{transform:scale(1.15)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<header class="hero"><div class="bg"></div><div class="in"><img src="img/logo.jpg" alt=""><h1>الشؤون العسكرية</h1><small>Winter Town Police · <span id="mode">عرض فقط</span></small><div class="auth"><button id="login" hidden>دخول الشؤون بالديسكورد</button><button id="logout" hidden>تسجيل خروج</button></div></div></header>
+<nav id="nav"></nav><main><section id="home"><div class="stats" id="stats"></div><div class="card"><h2>القيادة</h2><div class="people" id="leads"><p class="mut">جاري التحميل…</p></div></div><div class="tiles" id="tiles"></div><details id="staffbox" hidden><summary>🔑 صلاحيات التعديل</summary><p class="mut">أضف Discord ID للشخص، ولما يسجل دخوله بالديسكورد يقدر يعدل.</p><form id="sf" class="bar"><input id="sid" placeholder="Discord ID" inputmode="numeric" pattern="[0-9]{15,22}" required><input id="slabel" placeholder="الاسم" maxlength="60"><button class="p">إضافة محرر</button></form><div id="sl"></div></details></section>
+<section id="roster" class="card"><h2>كشف الأفراد</h2><div class="bar"><input id="q" placeholder="بحث بالاسم أو الكول ساين"><select id="fr"><option value="">كل الرتب</option></select></div>
+<details class="edit" id="add"><summary>➕ إضافة / تعديل عسكري</summary><form id="rf" class="bar"><input id="cs" placeholder="الكول ساين" required size="8"><input id="char" placeholder="اسم الشخصية" required><input id="name" placeholder="اسم الديسكورد"><select id="rank"></select><input id="sec" placeholder="القسم" size="8"><input id="wings" placeholder="الوينقات (افصل بفاصلة)"><button class="p">حفظ العسكري</button></form></details>
+<p class="mut" id="count"></p><div class="people" id="rb"></div></section>
+<section id="log" class="card"><h2>سجل الإجراءات</h2>
+<form id="lf" class="bar edit"><input id="who" placeholder="الكول ساين / الاسم" required><select id="type"><option>إنذار (Strike)</option><option>ترقية</option><option>منح وينق</option><option>سحب وينق</option><option>تنزيل رتبة</option><option>إجازة</option><option>إيقاف عن العمل</option><option>فصل</option><option>إضافة نقاط</option></select><input id="note" placeholder="التفاصيل / رقم البند" required><button class="p">تسجيل</button></form>
+<div class="scroll"><table><thead><tr><th>التاريخ</th><th>العسكري</th><th>الإجراء</th><th>التفاصيل</th><th class="edit"></th></tr></thead><tbody id="lb"></tbody></table></div></section>
+<section id="viol"></section><section id="promo"></section><section id="uni"><div class="grid" id="ug"></div></section>
+<section id="cmp" class="card"><h2>📨 الشكاوي</h2><p class="mut">شكواك توصل للشؤون مباشرة، وما يقدر يقراها غيرهم.</p><form id="cf" class="col"><input id="cfrom" placeholder="اسمك / الكول ساين" required maxlength="60"><input id="cagainst" placeholder="الشكوى ضد (اختياري)" maxlength="60"><textarea id="ctext" rows="5" placeholder="اكتب الشكوى بالتفصيل، مع الوقت ورابط الدليل" required maxlength="1500"></textarea><button class="p">إرسال الشكوى</button></form><div class="edit"><h3>الشكاوي الواردة</h3><div id="cl"></div></div></section></main><p id="msg" role="status"></p><div id="lb2" hidden><img alt=""></div>
+<script src="lib/supabase.js"></script><script src="data.js"></script>
+<script>
+const $=i=>document.getElementById(i),el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+const tabs={home:'الرئيسية',roster:'الكشف',log:'السجل',viol:'المخالفات',promo:'الترقيات',uni:'اللبس',cmp:'الشكاوي'};
+function show(k){if(!tabs[k])k='home';for(const i in tabs){$(i).hidden=i!==k;$('t-'+i).setAttribute('aria-selected',i===k)}}
+for(const k in tabs){const b=el('button',tabs[k]);b.prepend(el('i',{home:'🏠',cmp:'📨',roster:'👮',log:'📋',viol:'⚠️',promo:'🎖️',uni:'👕'}[k]));b.id='t-'+k;b.onclick=()=>{show(k);scrollTo({top:Math.min(scrollY,260)});try{history.replaceState(null,'','#'+k)}catch(e){}};$('nav').append(b)}
+const go=k=>{show(k);scrollTo(0,0);try{history.replaceState(null,'','#'+k)}catch(e){}};
+const info={roster:['👮','كشف الأفراد'],log:['📋','سجل الإجراءات'],viol:['⚠️','المخالفات'],promo:['🎖️','الترقيات'],uni:['👕','اللبس'],cmp:['📨','تقديم شكوى']};
+for(const k in info){const b=el('button',info[k][1]);b.prepend(el('i',info[k][0]));b.onclick=()=>go(k);$('tiles').append(b)}
+show(location.hash.slice(1));onhashchange=()=>show(location.hash.slice(1));
+const card=(t,o)=>{const c=el('details');c.open=!!o;c.append(el('summary',t));return c};
+const table=rows=>{const w=el('div',null,'scroll'),t=el('table');for(const r of rows){const tr=el('tr');r.forEach(x=>{const td=el('td');td.append(el('bdi',x));tr.append(td)});t.append(tr)}w.append(t);return w};
+let c=card('⚪ المخالفات العادية',1);c.append(table([['Strike 1','خصم 10 نقاط'],['Strike 2','خصم 15 نقاط'],['Strike 3','خصم 20 نقطة'],['Strike 4','إيقاف أسبوع'],['Strike 5','إيقاف أسبوعين'],['Strike 6','فصل']]),el('h3','البنود'),table(D.n));$('viol').append(c);
+c=card('🟤 المخالفات المتوسطة');c.append(el('h3','عقوبات الضباط (Officers)'),table([['Strike 1','خصم 35 نقطة'],['Strike 2','خصم 45 نقطة'],['Strike 3','إيقاف أسبوع + سحب ونق'],['Strike 4','حرمان من الترقيات أسبوعين'],['Strike 5','تنزيل رتبة'],['Strike 6','فصل']]),el('h3','عقوبات الـ Cadets'),table([['Strike 1','خصم 15 نقطة'],['Strike 2','حرمان من الترقية أسبوعين'],['Strike 3','فصل']]),el('h3','البنود'),table(D.m));$('viol').append(c);
+c=card('🎖️ سلم الترقيات',1);c.append(table([['Solo Cadet ← Officer I','50 + Dispatch Mission'],['Officer I ← Officer II','150 + 1 wing'],['Officer II ← Officer III','250 + 2 wings'],['Officer III ← Senior Officer','350 + 3 wings'],['Senior Officer ← Senior Lead','500 + 4 wings + 2 wings lv1'],['Senior Lead ← Sergeant','650 + 5 wings + 3 wings lv2'],['Sergeant ← Staff Sergeant','850 + Watch Commander lv3']].map(r=>[r[0].split(' ← ').join(' → '),r[1]])),el('p','ترقيات الرتب الابتدائية تعتمد على تقييم مكتب التدريب. يحق لرئيس الشرطة ترقية المستحق دون اكتمال النقاط، ويحق للإدارة تأجيل الترقية من أسبوع إلى شهر عند وجود ملاحظات.'));$('promo').append(c);
+c=card('📊 التقييم الأسبوعي والشهري');c.append(el('h3','القسم الأول (من رتبة Sergeant)'),el('p','تقييم كل فرد: البلاغات، المظهر، الانضباط، تقارير الحالات، الأداء الوظيفي، ثم يُرفع للضباط.'),el('h3','القسم الثاني (الضباط أو من يكلّف)'),el('p','مراجعة التقارير المرفوعة من السارجنت.'),el('h3','الشهري'),el('p','تُجمع التقييمات الأسبوعية، وأعلى شرطي تقييمًا يأخذ ترقية استثنائية مع مكافأة، مرة واحدة فقط في مسيرته.'));$('promo').append(c);
+for(const[r,img,x]of D.u){const k=el('div',null,'card u'),i=el('img');i.src='img/'+img+'.jpg';i.alt=r;i.loading='lazy';const dl=el('dl');x.forEach(([a,b])=>dl.append(el('dt',a),el('dd',b)));k.append(el('h2',r),i,dl);k.onclick=()=>{$('lb2').firstChild.src=i.src;$('lb2').hidden=false};$('ug').append(k)}
+const R=['LSPD Chief','Deputy LSPD Chief','Honorary Captain','Captain','Lieutenant II','Lieutenant I','Master Sergeant','Staff Sergeant','Sergeant','Senior Lead Officer','Senior Officer','Officer Three','Officer Two','Officer One','Solo Cadet','Cadet'];
+R.forEach(r=>{$('rank').append(el('option',r));$('fr').append(el('option',r))});$('rank').value='Cadet';
+$('lb2').onclick=()=>$('lb2').hidden=true;
+let T;new MutationObserver(()=>{clearTimeout(T);if($('msg').textContent)T=setTimeout(()=>$('msg').textContent='',4000)}).observe($('msg'),{childList:true});
+let people=[],logs=[],role='viewer';
+const db=window.supabase.createClient('https://umvgvudytyytbannttxj.supabase.co','sb_publishable_usVisFc7DdCk27cEUcSWbw_G_-fBaFo',{auth:{flowType:'pkce'}});
+async function run(q,ok){const{error}=await q;if(error){fail();return false}say(ok);await load();return true}
+const say=t=>$('msg').textContent=t;
+const fail=()=>say('ما انحفظ التعديل. التعديل لأعضاء الشؤون (محرر) فقط.');
+function act(tr,label,fn){const td=el('td',null,'edit'),b=el('button',label);b.onclick=()=>{if(b.dataset.ok)return fn();b.dataset.ok=1;b.textContent='تأكيد؟';setTimeout(()=>{delete b.dataset.ok;b.textContent=label},3000)};td.append(b);return td}
+function stats(){const n=f=>people.filter(p=>f(p.rank)).length;$('stats').replaceChildren(...[['الإجمالي',people.length],['الضباط',n(r=>/Chief|Captain|Lieutenant/.test(r))],['السارجنت',n(r=>/Sergeant/.test(r))],['الكاديت',n(r=>/Cadet/.test(r))]].map(([t,v])=>{const d=el('div',null,'stat');d.append(el('b',v),el('span',t));return d}))}
+function leads(){const l=people.filter(p=>/Chief|Captain|Lieutenant/.test(p.rank)).sort((a,b)=>R.indexOf(a.rank)-R.indexOf(b.rank)||a.cs.localeCompare(b.cs));$('leads').replaceChildren(...l.map(p=>{const k=el('div',null,'p1'),i=el('div'),n=el('div');n.append(el('bdi',p.char));i.append(n,el('span',p.rank,'tag'));if(p.sec)i.append(el('span',p.sec,'tag'));k.append(el('div',p.cs,'cs'),i);return k}))}
+const time=t=>new Date(t).toLocaleString('en-GB',{dateStyle:'short',timeStyle:'short'});
+function sure(label,fn){const b=el('button',label);b.type='button';b.onclick=()=>{if(b.dataset.ok)return fn();b.dataset.ok=1;b.textContent='تأكيد؟';setTimeout(()=>{delete b.dataset.ok;b.textContent=label},3000)};return b}
+function drawC(l){$('cl').replaceChildren(...(l.length?l.map(c=>{const k=el('div',null,'card'),h=el('b');h.append(el('bdi',c.sender));if(c.against)h.append(' ضد ',el('bdi',c.against));const t=el('p',c.body);t.style.whiteSpace='pre-wrap';t.style.overflowWrap='anywhere';k.append(h,t,el('small',time(c.at)+' '),sure('حذف',()=>run(db.from('complaints').delete().eq('id',c.id),'انحذفت')));return k}):[el('p','ما فيه شكاوي','mut')]))}
+function drawS(l){$('sl').replaceChildren(...l.map(p=>{const k=el('div',null,'bar');k.append(el('bdi',(p.label||'بدون اسم')+' · '+p.discord_id+(p.is_owner?' (المالك)':'')));if(!p.is_owner)k.append(sure('سحب الصلاحية',()=>run(db.from('staff').delete().eq('discord_id',p.discord_id),'انسحبت الصلاحية')));return k}))}
+$('cf').onsubmit=async e=>{e.preventDefault();const b=e.submitter;if(b)b.disabled=true;const{error}=await db.from('complaints').insert({sender:$('cfrom').value.trim(),against:$('cagainst').value.trim(),body:$('ctext').value.trim()});if(b)b.disabled=false;if(error)return say('ما انرسلت الشكوى، جرب مرة ثانية بعد شوي.');$('cf').reset();say('وصلت شكواك للشؤون');if(role!=='viewer')load()};
+$('sf').onsubmit=async e=>{e.preventDefault();if(await run(db.from('staff').insert({discord_id:$('sid').value.trim(),label:$('slabel').value.trim()}),'انضاف المحرر'))$('sf').reset()};
+function drawR(){stats();leads();const q=$('q').value.toLowerCase(),f=$('fr').value,l=people.filter(p=>(!f||p.rank===f)&&(p.cs+' '+p.char+' '+p.name).toLowerCase().includes(q)).sort((a,b)=>R.indexOf(a.rank)-R.indexOf(b.rank)||a.cs.localeCompare(b.cs,'en',{numeric:true}));
+$('count').textContent=l.length+' عسكري';$('rb').replaceChildren(...l.map((p,n)=>{const k=el('div',null,'p1');k.style.animationDelay=Math.min(n,12)*35+'ms';const i=el('div');const nm=el('div');nm.append(el('bdi',p.char));const d=el('small');d.append(el('bdi',p.name));i.append(nm,d,el('br'),el('span',p.rank,'tag'));if(p.sec)i.append(el('span',p.sec,'tag'));(p.wings||'').split(/[,،]/).map(w=>w.trim()).filter(Boolean).forEach(w=>i.append(el('span','🎖️ '+w,'tag')));
+const td=act(k,'حذف',()=>run(db.from('members').delete().eq('cs',p.cs),'انحذف')),e=el('button','تعديل');e.onclick=()=>{for(const x of['cs','char','name','rank','sec','wings'])$(x).value=p[x]||'';$('add').open=true;$('rf').scrollIntoView({block:'center'})};const bar=el('div',null,'edit');bar.append(e,...td.childNodes);k.append(el('div',p.cs,'cs'),i,bar);return k}))}
+function drawL(){$('lb').replaceChildren(...[...logs].sort((a,b)=>new Date(b.at)-new Date(a.at)).map(p=>{const tr=el('tr');[new Date(p.at).toLocaleDateString('en-GB'),p.who,p.type,p.note].forEach(x=>{const td=el('td');td.append(el('bdi',x));tr.append(td)});tr.append(act(tr,'حذف',()=>run(db.from('log').delete().eq('id',p.id),'انحذف')));return tr}))}
+$('q').oninput=$('fr').onchange=drawR;
+$('rf').onsubmit=e=>{e.preventDefault();const o={};for(const k of['cs','char','name','rank','sec','wings'])o[k]=$(k).value.trim();const id=o.cs.toUpperCase().replace(/[^A-Z0-9-]/g,'');if(!id)return say('اكتب الكول ساين بحروف إنجليزية وأرقام.');o.cs=id;run(db.from('members').upsert(o),'تم الحفظ').then(ok=>{if(ok){$('rf').reset();$('rank').value='Cadet'}})};
+$('lf').onsubmit=e=>{e.preventDefault();run(db.from('log').insert({who:$('who').value,type:$('type').value,note:$('note').value}),'تم التسجيل').then(ok=>{if(ok)$('lf').reset()})};
+async function load(){const[m,l]=await Promise.all([db.from('members').select('*'),db.from('log').select('*').order('at',{ascending:false}).limit(500)]);
+if(m.error)say('تعذر تحميل الكشف، حدث الصفحة.');else{people=m.data;drawR()}if(!l.error){logs=l.data;drawL()}
+if(role!=='viewer'){const c=await db.from('complaints').select('*').order('at',{ascending:false});if(!c.error)drawC(c.data)}
+if(role==='owner'){const t=await db.from('staff').select('*');if(!t.error)drawS(t.data)}}
+async function auth(session){let r='viewer';if(session){const x=await db.rpc('my_role');if(!x.error)r=x.data}role=r;const can=r!=='viewer';document.body.classList.toggle('can',can);$('staffbox').hidden=r!=='owner';$('login').hidden=!!session;$('logout').hidden=!session;$('mode').textContent=can?'وضع التعديل':session?'حسابك للعرض فقط':'عرض فقط';if(!can){$('cl').replaceChildren();$('sl').replaceChildren()}await load()}
+$('login').onclick=async()=>{const{error}=await db.auth.signInWithOAuth({provider:'discord',options:{redirectTo:location.origin+location.pathname}});if(error)say('تعذر الدخول بالديسكورد.')};
+$('logout').onclick=()=>db.auth.signOut();
+db.auth.onAuthStateChange((e,session)=>{if(e!=='TOKEN_REFRESHED')setTimeout(()=>auth(session),0)});
+</script></body></html>
